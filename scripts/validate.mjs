@@ -46,6 +46,7 @@ requireText(localizedCss, 'html[lang="ko"] .brand', 'Korean brand typography ove
 const sourcePairs = extractLocalizedPairs(source);
 assert.equal(sourcePairs.filter((pair) => !pair.isShot).length, COPY_FIELD_COUNT, 'Root copy-pair contract changed');
 assert.equal(sourcePairs.filter((pair) => pair.isShot).length, 7, 'Root screenshot-pair contract changed');
+requireText(source, '<script src="behavior.js?v=c4bd523c"></script>', 'cache-busted root behavior');
 
 function legacyRedirect(href) {
   const sourceUrl = new URL(href);

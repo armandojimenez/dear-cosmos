@@ -146,7 +146,7 @@ function localizeTemplate(source, locale) {
   let html = source
     .replace(/(href|src)="assets\//g, '$1="../assets/')
     .replace('<link rel="stylesheet" href="styles.css">', '<link rel="stylesheet" href="../styles.css">')
-    .replace('<script src="behavior.js"></script>', '<script src="../route-behavior.js"></script>');
+    .replace('<script src="behavior.js?v=c4bd523c"></script>', '<script src="../route-behavior.js"></script>');
 
   const pairs = extractLocalizedPairs(html);
   const copyPairs = pairs.filter((pair) => !pair.isShot);

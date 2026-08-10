@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const BASELINE_HASHES = {
-  'index.html': 'ffac4f970265209b91d5be0a331059f69b917de29e78d1102207e875e0c5567d',
+  'index.html': '71b2f6c5cf6695dbec78b12969ef8c005c6e5107a5c190b011f38b3905c3b272',
   'styles.css': 'e26f6f5a6e6cb9a3ae812182845b620b6fe30795cddd5592cccae2694f5ee2f2',
   'behavior.js': 'c4bd523cd029c08a650533cdedff7819cce3b234e10580d235610408cf8b5f48',
   'assets/app-store-badge.svg': '25178aeef6eb6b83b96f5f2d004eda3bffbb37122de64afbaef7107b384a4132',
