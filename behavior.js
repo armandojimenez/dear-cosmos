@@ -7,7 +7,7 @@
 //   1. Bilingual toggle  — buttons `.lang-toggle__btn[data-lang="en|es"]` set <html lang>; the CSS
 //      shows/hides the paired `.lang-en` / `.lang-es` elements off that attribute (the 3-line rule is
 //      documented in references/sections.md). Choice persists in localStorage `<slug>-lang`, with a
-//      `?lang=` URL override and a browser-language fallback.
+//      browser-language fallback. Legacy `?lang=` links migrate to the matching localized route.
 //   2. Contact copy      — any `[data-copy-email]` click copies the address and shows the snackbar.
 //   3. Snackbar          — a single `.snackbar` element; `showSnackbar(text)` flashes `.snackbar--show`.
 //
@@ -21,6 +21,45 @@
   if (LANGS.length === 0) LANGS = ['en'];
   var DEFAULT_LANG = LANGS[0];
   var STORE_KEY = SLUG + '-lang';
+
+  var LEGACY_ROUTES = {
+    'en': 'en',
+    'es': 'es',
+    'pt': 'pt-br',
+    'pt-br': 'pt-br',
+    'id': 'id',
+    'in': 'id',
+    'tr': 'tr',
+    'de': 'de',
+    'fr': 'fr',
+    'it': 'it',
+    'pl': 'pl',
+    'ja': 'ja',
+    'ko': 'ko'
+  };
+
+  function redirectLegacyLocaleQuery() {
+    try {
+      var destination = new URL(window.location.href);
+      var requested = destination.searchParams.get('lang');
+      if (!requested) return false;
+
+      var normalized = requested.trim().replace(/_/g, '-').toLowerCase();
+      var route = LEGACY_ROUTES[normalized] || LEGACY_ROUTES[normalized.split('-')[0]];
+      if (!route) return false;
+
+      destination.searchParams.delete('lang');
+      var basePath = destination.pathname.replace(/\/?index\.html$/i, '').replace(/\/?$/, '/');
+      destination.pathname = basePath + route + '/';
+      window.location.replace(destination.toString());
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // Resolve explicit legacy links before the old bilingual page is initialized.
+  if (redirectLegacyLocaleQuery()) return;
 
   function supported(l) { return LANGS.indexOf(l) !== -1; }
 

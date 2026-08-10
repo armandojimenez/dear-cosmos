@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 import {
@@ -36,6 +37,7 @@ function routeUrl(locale) {
 
 assertBaseline(root);
 const source = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const rootBehavior = fs.readFileSync(path.join(root, 'behavior.js'), 'utf8');
 const localizedCss = fs.readFileSync(path.join(root, 'localized.css'), 'utf8');
 requireText(localizedCss, '.device img { height: auto; }', 'responsive screenshot height override');
 requireText(localizedCss, 'min-height: 44px;', 'locale selector touch target');
@@ -44,6 +46,47 @@ requireText(localizedCss, 'html[lang="ko"] .brand', 'Korean brand typography ove
 const sourcePairs = extractLocalizedPairs(source);
 assert.equal(sourcePairs.filter((pair) => !pair.isShot).length, COPY_FIELD_COUNT, 'Root copy-pair contract changed');
 assert.equal(sourcePairs.filter((pair) => pair.isShot).length, 7, 'Root screenshot-pair contract changed');
+
+function legacyRedirect(href) {
+  const sourceUrl = new URL(href);
+  let redirectedTo = null;
+  const location = {
+    href: sourceUrl.href,
+    search: sourceUrl.search,
+    pathname: sourceUrl.pathname,
+    hash: sourceUrl.hash,
+    replace(value) { redirectedTo = value; },
+  };
+  vm.runInNewContext(rootBehavior, {
+    URL,
+    URLSearchParams,
+    document: {
+      documentElement: { dataset: { appSlug: 'dear-cosmos', langs: 'en,es' } },
+      addEventListener() {},
+    },
+    navigator: { language: 'en' },
+    window: { location },
+  });
+  return redirectedTo;
+}
+
+assert.equal(
+  legacyRedirect('https://armandojimenez.dev/dear-cosmos/?lang=es'),
+  'https://armandojimenez.dev/dear-cosmos/es/',
+  'Legacy Spanish query must migrate to the Spanish route',
+);
+assert.equal(
+  legacyRedirect('https://armandojimenez.dev/dear-cosmos/?lang=pt-BR&utm_source=legacy#proof'),
+  'https://armandojimenez.dev/dear-cosmos/pt-br/?utm_source=legacy#proof',
+  'Legacy locale migration must preserve unrelated query parameters and fragments',
+);
+assert.equal(
+  legacyRedirect('https://armandojimenez.dev/dear-cosmos/?lang=fr-CA'),
+  'https://armandojimenez.dev/dear-cosmos/fr/',
+  'Regional language tags must migrate to the matching published app locale',
+);
+assert.equal(legacyRedirect('https://armandojimenez.dev/dear-cosmos/?lang=xx'), null, 'Unsupported legacy locale must not redirect');
+assert.equal(legacyRedirect('https://armandojimenez.dev/dear-cosmos/'), null, 'Bare root must remain the canonical default page');
 
 assert(!/navigator\.languages?|localStorage|sessionStorage/.test(fs.readFileSync(path.join(root, 'route-behavior.js'), 'utf8')), 'Route behavior must not detect or persist a locale');
 

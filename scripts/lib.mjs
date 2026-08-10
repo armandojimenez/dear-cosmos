@@ -5,7 +5,7 @@ import path from 'node:path';
 export const BASELINE_HASHES = {
   'index.html': 'ffac4f970265209b91d5be0a331059f69b917de29e78d1102207e875e0c5567d',
   'styles.css': 'e26f6f5a6e6cb9a3ae812182845b620b6fe30795cddd5592cccae2694f5ee2f2',
-  'behavior.js': '22936e749487d8b5084970b0cbec7052614af4745ea2fbf66ed47ba9dbde2900',
+  'behavior.js': 'c4bd523cd029c08a650533cdedff7819cce3b234e10580d235610408cf8b5f48',
   'assets/app-store-badge.svg': '25178aeef6eb6b83b96f5f2d004eda3bffbb37122de64afbaef7107b384a4132',
   'assets/google-play-badge.svg': '53407f55fb2ab5b0790b84927f142aaa6e76247ac52122dd528f9a0551db7619',
   'assets/icon.png': '921c49cbaaca03392c28d2293593a46454e0a9cd2739e191d9425831c6cb766e',
